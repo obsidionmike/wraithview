@@ -89,6 +89,8 @@ v0.9.1 (from the user's first test, 2026-10-14):
   - Recorder (`WraithViewSettings.jsx`): a modifier tapped and released alone records as `LShift`, `RControl`, etc. (`LONE_MODIFIER_GESTURES`, on keyup). Shift+Tab still records as a combo.
   - `AhkGesture.Translate`: a bare modifier with no other modifier prefixes becomes `~LShift up` (pass-through, fires on release). `WraithViewHotkeys.ahk` `Trigger` skips it unless `A_PriorKey` is that modifier (nothing else pressed while held); `KeyHistory` raised from 0 to 10 for `A_PriorKey`. Not yet tested in game.
 - They asked about an unknown character (2122885899) in EVE Settings. It comes from a `core_char_<id>.dat` in their own EVE settings folder (the name is resolved via ESI). An idea, not done: show each file's last-modified date in the character list.
+- v0.9.8 (2026-12-17, from the user's report: previews of Wispr Flow's "Status" and main windows appeared; closing WraithView removed them, a restart cleared it):
+  - `EveWindowTracker` cached process ID → name forever. Windows reuses IDs, so after EVE clients closed, Wispr Flow started on an old exefile ID and passed `IsEveClientProcess`. `GetClients` now drops cached IDs with no visible window in that pass.
 
 Waiting on the user:
 1. Test the build on Windows: previews, hotkeys, alerts, the TriffView import, and EVE SSO sign-in for Fleet Manager and Skill Planner.

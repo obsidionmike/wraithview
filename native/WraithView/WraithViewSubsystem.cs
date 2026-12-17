@@ -3463,6 +3463,7 @@ internal sealed class EveWindowTracker
     public IReadOnlyList<EveClientWindow> GetClients(nint foreground)
     {
         var clients = new List<EveClientWindow>();
+        var seen = new HashSet<uint>();
         WraithViewNativeMethods.EnumWindows((hwnd, _) =>
         {
             if (hwnd == nint.Zero || !WraithViewNativeMethods.IsWindowVisible(hwnd)) return true;
@@ -3471,6 +3472,7 @@ internal sealed class EveWindowTracker
 
             WraithViewNativeMethods.GetWindowThreadProcessId(hwnd, out var processId);
             if (processId == (uint)Environment.ProcessId) return true;
+            seen.Add(processId);
             if (!LooksLikeEve(title, ProcessName(processId))) return true;
 
             clients.Add(new EveClientWindow(
@@ -3483,6 +3485,13 @@ internal sealed class EveWindowTracker
             ));
             return true;
         }, nint.Zero);
+
+        // Windows reuses process IDs. Forget processes that no longer have a visible window, so a new
+        // app that inherits a closed EVE client's ID (seen with Wispr Flow) isn't taken for exefile.
+        foreach (var stale in _processNames.Keys.Where(id => !seen.Contains(id)).ToList())
+        {
+            _processNames.Remove(stale);
+        }
 
         return clients;
     }
